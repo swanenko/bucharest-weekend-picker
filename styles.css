@@ -18,17 +18,22 @@
   box-sizing: border-box;
 }
 
-html, body {
+html {
+  margin: 0;
+  padding: 0;
+  background: var(--canvas);
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body {
   margin: 0;
   padding: 0;
   background: var(--canvas);
   color: var(--ink);
   font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-
-body {
+  overflow-wrap: break-word;
   min-height: 100dvh;
   background-image:
     radial-gradient(ellipse 80% 50% at 10% -10%, rgba(200, 142, 58, 0.09), transparent 60%),
@@ -40,7 +45,11 @@ body {
 .app {
   max-width: 960px;
   margin: 0 auto;
-  padding: 18px 16px 40px;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(36px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -54,13 +63,18 @@ body {
   gap: 14px;
 }
 
+.brand {
+  min-width: 0;
+}
+
 .brand h1 {
   margin: 0;
   font-family: "Lora", Georgia, serif;
-  font-size: clamp(1.4rem, 3.2vw, 1.95rem);
+  font-size: clamp(1.3rem, 3.2vw, 1.9rem);
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 .subtitle {
@@ -193,8 +207,9 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  padding-top: 4px;
+  gap: 16px;
+  padding-top: 2px;
+  overflow-x: clip;
 }
 
 .card-stage {
@@ -229,6 +244,7 @@ body {
 .swipe-card.is-top {
   cursor: grab;
   z-index: 3;
+  touch-action: none;
 }
 .swipe-card.is-second {
   transform: scale(0.962) translateY(12px);
@@ -243,11 +259,11 @@ body {
   pointer-events: none;
 }
 
-/* Hero Photo */
+/* Hero Photo — flexible height so card body text is never clipped */
 .card-media {
   position: relative;
-  flex: 0 0 56%;
-  min-height: 220px;
+  flex: 1 1 auto;
+  min-height: 150px;
   background: var(--cat-grad, linear-gradient(135deg, #253447, #5B789A));
   overflow: hidden;
   display: flex;
@@ -303,11 +319,11 @@ body {
 }
 
 .cat-badge {
-  background: rgba(20, 17, 15, 0.56);
+  background: rgba(20, 17, 15, 0.58);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -316,8 +332,14 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: calc(100% - 56px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .cat-dot {
+  flex: 0 0 auto;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -325,6 +347,7 @@ body {
 }
 
 .price-badge {
+  flex: 0 0 auto;
   background: rgba(255, 255, 255, 0.92);
   color: var(--ink);
   font-size: 0.74rem;
@@ -398,23 +421,23 @@ body {
   transform: rotate(14deg);
 }
 
-/* Card Body */
+/* Card Body — intrinsic height so summary & caveat never slice mid-line */
 .card-body {
-  flex: 1 1 auto;
-  padding: 14px 16px 14px;
+  flex: 0 0 auto;
+  padding: 13px 16px 13px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  overflow: hidden;
+  gap: 8px;
 }
 
 .tags-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
 }
 .tag {
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 600;
   color: var(--ink);
   background: #F1EBE2;
@@ -428,46 +451,51 @@ body {
 
 .card-summary {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.89rem;
   line-height: 1.42;
   color: #2E2925;
+  flex-shrink: 0;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-wrap: pretty;
 }
 
 .card-hours {
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   color: var(--muted);
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .caveat-box {
   background: rgba(200, 142, 58, 0.12);
   border-left: 3px solid var(--accent);
   color: #5C3D0E;
-  font-size: 0.77rem;
-  line-height: 1.35;
-  padding: 7px 10px;
+  font-size: 0.76rem;
+  line-height: 1.36;
+  padding: 6px 10px;
   border-radius: 0 8px 8px 0;
+  flex-shrink: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-wrap: pretty;
 }
 
 .card-footer-links {
-  margin-top: auto;
-  padding-top: 6px;
+  padding-top: 7px;
   border-top: 1px solid #EFE9DF;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   font-size: 0.8rem;
+  flex-shrink: 0;
 }
 .card-link {
   color: var(--like);
@@ -738,7 +766,7 @@ body {
   cursor: pointer;
 }
 .modal-body {
-  padding: 18px 20px 22px;
+  padding: 18px 20px max(22px, env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -759,7 +787,7 @@ body {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%) translateY(20px);
   background: var(--ink);
   color: #fff;
@@ -771,13 +799,110 @@ body {
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
   z-index: 100;
+  max-width: calc(100vw - 32px);
+  text-align: center;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-@media (max-width: 480px) {
-  .app { padding: 12px 12px 32px; }
-  .card-stage { height: clamp(470px, 66dvh, 560px); }
-  .circle-btn.pass, .circle-btn.like { width: 58px; height: 58px; }
+@media (max-width: 600px) {
+  .app {
+    padding:
+      max(10px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(14px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+
+  /* Keep the full swipe deck inside a single mobile screen so iOS bars don't overlap the title */
+  .app:has(#summary-view.hidden) {
+    min-height: 100dvh;
+  }
+
+  .topbar {
+    align-items: center;
+    gap: 10px;
+  }
+
+  .topbar .subtitle {
+    display: none;
+  }
+
+  .brand h1 {
+    font-size: 1.28rem;
+  }
+
+  .pill-btn {
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    min-height: 38px;
+  }
+
+  .filter-chip {
+    padding: 7px 12px;
+    min-height: 34px;
+  }
+
+  .progress-wrap {
+    gap: 4px;
+  }
+
+  .app:has(#summary-view.hidden) .deck-view {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 14px;
+    padding-top: 2px;
+  }
+
+  .app:has(#summary-view.hidden) .card-stage {
+    flex: 1 1 auto;
+    min-height: 420px;
+    height: auto;
+    max-height: 580px;
+  }
+
+  .card-media {
+    min-height: 155px;
+  }
+
+  .card-body {
+    padding: 11px 13px 11px;
+    gap: 6px;
+  }
+
+  .card-summary {
+    font-size: 0.86rem;
+    line-height: 1.38;
+  }
+
+  .card-hours {
+    font-size: 0.74rem;
+  }
+
+  .caveat-box {
+    font-size: 0.73rem;
+    line-height: 1.32;
+    padding: 5px 9px;
+  }
+
+  .card-footer-links {
+    padding-top: 6px;
+    font-size: 0.78rem;
+  }
+
+  .controls {
+    flex: 0 0 auto;
+    gap: 14px;
+    padding-top: 2px;
+  }
+
+  .circle-btn.pass, .circle-btn.like { width: 56px; height: 56px; }
+  .circle-btn.undo, .circle-btn.info { width: 44px; height: 44px; }
+
+  .share-box .pill-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 
 .summary-thumb, .summary-card-body h3 { cursor: pointer; }
