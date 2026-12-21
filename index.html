@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F2EC" />
+  <title>Bucharest Weekend Picker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="app-title">Bucharest Weekend Picker</h1>
+        <p id="app-subtitle" class="subtitle"></p>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-jump-summary" class="pill-btn" type="button" title="View summary (S)">
+          Summary <span id="liked-badge" class="badge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="compare-banner" class="compare-banner hidden" role="status">
+      <span id="compare-banner-text"></span>
+      <button id="btn-clear-compare" class="text-btn" type="button">Clear</button>
+    </div>
+
+    <nav id="category-filter" class="filter-strip hidden" aria-label="Filter by category"></nav>
+
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="progress-count">0 / 0</span>
+        <span class="hint">Drag card or use ← / → keys · Z undo · I info</span>
+      </div>
+    </div>
+
+    <main id="deck-view" class="deck-view">
+      <div id="loading-state" class="state-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading places and photos…</p>
+      </div>
+
+      <div id="error-state" class="state-card hidden">
+        <h2>Couldn't load data files</h2>
+        <p id="error-message">If you opened <code>index.html</code> directly from disk, browsers block local <code>fetch()</code> calls.</p>
+        <pre class="code-tip">python3 -m http.server 8000
+# then open http://localhost:8000</pre>
+        <p class="small-note">Or push this folder to <strong>GitHub Pages</strong> and it works right away.</p>
+      </div>
+
+      <div id="card-stage" class="card-stage hidden" aria-live="polite"></div>
+
+      <div id="controls" class="controls hidden">
+        <button id="btn-pass" class="circle-btn pass" type="button" aria-label="Pass (Left arrow)" title="Pass (←)">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <button id="btn-undo" class="circle-btn undo" type="button" aria-label="Undo last swipe (Z)" title="Undo (Z)" disabled>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h11a5 5 0 0 1 0 10h-2"/><path d="M7 6L3 10l4 4"/></svg>
+        </button>
+        <button id="btn-info" class="circle-btn info" type="button" aria-label="Show full details (I)" title="Details (I)">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6"/><circle cx="12" cy="7" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <button id="btn-like" class="circle-btn like" type="button" aria-label="Like (Right arrow)" title="Like (→)">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 21s-7.5-4.7-9.6-9C.6 8.3 2.8 4.8 6.4 4.8c2 0 3.5 1.1 4.4 2.5.4.6.8.6 1.2 0 .9-1.4 2.4-2.5 4.4-2.5 3.6 0 5.8 3.5 4 7.2-2.1 4.3-8.4 9-8.4 9z"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <section id="summary-view" class="summary-view hidden">
+      <div class="summary-header">
+        <div>
+          <h2 id="summary-title">Your Weekend Picks</h2>
+          <p id="summary-stats" class="subtitle"></p>
+        </div>
+        <button id="btn-back-deck" class="pill-btn secondary" type="button">← Back to swiping</button>
+      </div>
+
+      <div class="share-box">
+        <input id="share-name" type="text" maxlength="24" placeholder="Your name (optional, e.g. Stazi or Dad)" aria-label="Your name for share link" />
+        <button id="btn-share-link" class="pill-btn primary" type="button">Copy share link</button>
+        <button id="btn-copy-text" class="pill-btn secondary" type="button">Copy list</button>
+        <button id="btn-export-md" class="pill-btn secondary" type="button">Download .md</button>
+        <button id="btn-export-json" class="pill-btn secondary" type="button">Export .json</button>
+        <button id="btn-reset" class="pill-btn danger-ghost" type="button">Reset all</button>
+      </div>
+
+      <div id="summary-tabs" class="tabs" role="tablist">
+        <button class="tab active" data-tab="liked" type="button">Liked <span id="tab-count-liked">0</span></button>
+        <button class="tab hidden" id="tab-mutual-btn" data-tab="mutual" type="button">Mutual Matches <span id="tab-count-mutual">0</span></button>
+        <button class="tab" data-tab="passed" type="button">Passed <span id="tab-count-passed">0</span></button>
+        <button class="tab" data-tab="unseen" type="button">Unseen <span id="tab-count-unseen">0</span></button>
+      </div>
+
+      <div id="summary-list" class="summary-grid"></div>
+    </section>
+  </div>
+
+  <!-- Details modal -->
+  <dialog id="details-modal" class="modal">
+    <div id="modal-content" class="modal-inner"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

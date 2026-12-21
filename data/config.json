@@ -1,0 +1,113 @@
+{
+  "appTitle": "Bucharest Weekend Picker",
+  "appSubtitle": "Swipe right on spots to visit, left to pass — share your link to compare picks.",
+  "storageKey": "bucharest_weekend_picker_v2",
+  "imagesBasePath": "assets/images/",
+  "features": {
+    "showCategoryFilter": true,
+    "showPhotoCredit": true,
+    "enableKeyboardShortcuts": true,
+    "enableUrlSharing": true,
+    "preloadAhead": 3
+  },
+  "ui": {
+    "likeLabel": "LIKE",
+    "passLabel": "PASS",
+    "emptyTitle": "All caught up!",
+    "emptySubtitle": "Review your picks below, toggle any card, or share your link to find mutual matches.",
+    "summaryTitle": "Your Weekend Picks",
+    "compareBannerPrefix": "Comparing with"
+  },
+  "theme": {
+    "canvas": "#F6F2EC",
+    "surface": "#FFFFFF",
+    "ink": "#1C1917",
+    "muted": "#6B625A",
+    "border": "#E5DDD2",
+    "like": "#2A6F5E",
+    "pass": "#B8473D",
+    "accent": "#C88E3A"
+  },
+  "categories": [
+    {
+      "id": "steak",
+      "label": "Steakhouses",
+      "shortLabel": "Steak",
+      "color": "#8C3B32",
+      "gradient": "linear-gradient(135deg, #4A1E1A 0%, #9E4A3E 100%)",
+      "icon": "flame"
+    },
+    {
+      "id": "orthodox",
+      "label": "Orthodox Sites",
+      "shortLabel": "Orthodox",
+      "color": "#9B7630",
+      "gradient": "linear-gradient(135deg, #4E3B16 0%, #B88E3E 100%)",
+      "icon": "landmark"
+    },
+    {
+      "id": "culture",
+      "label": "Culture & Landmarks",
+      "shortLabel": "Culture",
+      "color": "#455B76",
+      "gradient": "linear-gradient(135deg, #253447 0%, #5B789A 100%)",
+      "icon": "columns"
+    },
+    {
+      "id": "calm",
+      "label": "Calm Walks & Wellness",
+      "shortLabel": "Calm",
+      "color": "#386B5D",
+      "gradient": "linear-gradient(135deg, #1E3E36 0%, #4E8B7A 100%)",
+      "icon": "leaf"
+    },
+    {
+      "id": "relaxed_food",
+      "label": "Relaxed Food & Tea",
+      "shortLabel": "Tea & Food",
+      "color": "#7B5B47",
+      "gradient": "linear-gradient(135deg, #443125 0%, #9A745A 100%)",
+      "icon": "cup"
+    },
+    {
+      "id": "museums",
+      "label": "New & Quirky Museums",
+      "shortLabel": "Museums",
+      "color": "#5E4F7D",
+      "gradient": "linear-gradient(135deg, #322847 0%, #7B67A1 100%)",
+      "icon": "sparkles"
+    },
+    {
+      "id": "design_dining",
+      "label": "Design Dining & Bars",
+      "shortLabel": "Dining/Bars",
+      "color": "#2E4350",
+      "gradient": "linear-gradient(135deg, #18252E 0%, #496578 100%)",
+      "icon": "cocktail"
+    },
+    {
+      "id": "cook_yourself",
+      "label": "Cook-It-Yourself & Studios",
+      "shortLabel": "DIY Cook",
+      "color": "#B05D33",
+      "gradient": "linear-gradient(135deg, #5F2D14 0%, #C97141 100%)",
+      "icon": "pot"
+    },
+    {
+      "id": "tours",
+      "label": "RU/UA Communism Tours",
+      "shortLabel": "Tours",
+      "color": "#6E3A3E",
+      "gradient": "linear-gradient(135deg, #3B1E21 0%, #8C4C51 100%)",
+      "icon": "compass"
+    },
+    {
+      "id": "eu_unique",
+      "label": "Rare in Ukraine / EU Picks",
+      "shortLabel": "EU Picks",
+      "color": "#365B6D",
+      "gradient": "linear-gradient(135deg, #1D3440 0%, #4C7C93 100%)",
+      "icon": "globe"
+    }
+  ]
+}
