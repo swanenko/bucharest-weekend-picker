@@ -6,6 +6,7 @@ const ICONS = {
   landmark: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 4h4M5 12l7-5 7 5v9H5z"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg>`,
   columns: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6H3zM4 20h16M6 10v10M10 10v10M14 10v10M18 10v10"/></svg>`,
   leaf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+  lotus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-4 0-7-2.2-9-6 2.6-.7 4.8.2 6.5 2"/><path d="M12 20c4 0 7-2.2 9-6-2.6-.7-4.8.2-6.5 2"/><path d="M12 20c-3.2-2.2-4.5-6.2-3.5-10.2 1.7.7 2.8 1.9 3.5 3.4"/><path d="M12 20c3.2-2.2 4.5-6.2 3.5-10.2-1.7.7-2.8 1.9-3.5 3.4"/><path d="M12 20c-2-3.2-2-8.2 0-14 2 5.8 2 10.8 0 14z"/></svg>`,
   cup: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3"/></svg>`,
   sparkles: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>`,
   cocktail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8M12 11v11M19 3l-7 8-7-8h14z"/></svg>`,
@@ -55,9 +56,18 @@ function getCat(id) {
   };
 }
 
+function ukPlacesWord(n) {
+  const abs = Math.abs(n) % 100;
+  const last = abs % 10;
+  if (abs > 10 && abs < 20) return "місць";
+  if (last === 1) return "місце";
+  if (last >= 2 && last <= 4) return "місця";
+  return "місць";
+}
+
 function loadState() {
   try {
-    const key = state.config.storageKey || "bucharest_weekend_picker_v2";
+    const key = state.config.storageKey || "bucharest_weekend_picker_ua_v3";
     const saved = JSON.parse(localStorage.getItem(key) || "{}");
     if (saved.decisions && typeof saved.decisions === "object") {
       state.decisions = saved.decisions;
@@ -70,7 +80,7 @@ function loadState() {
 
 function saveState() {
   try {
-    const key = state.config.storageKey || "bucharest_weekend_picker_v2";
+    const key = state.config.storageKey || "bucharest_weekend_picker_ua_v3";
     localStorage.setItem(key, JSON.stringify({
       decisions: state.decisions,
       name: $("share-name").value.trim()
@@ -93,7 +103,7 @@ function parseCompareHash() {
   );
   if (picks.size === 0) return;
   state.compare = {
-    name: (params.get("n") || "Partner").slice(0, 24),
+    name: (params.get("n") || "Партнер").slice(0, 24),
     picks
   };
   renderCompareBanner();
@@ -106,9 +116,10 @@ function renderCompareBanner() {
     $("tab-mutual-btn").classList.add("hidden");
     return;
   }
-  const prefix = state.config.ui?.compareBannerPrefix || "Comparing with";
+  const prefix = state.config.ui?.compareBannerPrefix || "Порівняння з вибором:";
+  const count = state.compare.picks.size;
   $("compare-banner-text").textContent =
-    `${prefix} ${state.compare.name}'s ${state.compare.picks.size} picks — mutual matches highlighted in Summary.`;
+    `${prefix} ${state.compare.name} (${count} ${ukPlacesWord(count)}) — спільні збіги підсвічені в підсумку.`;
   banner.classList.remove("hidden");
   $("tab-mutual-btn").classList.remove("hidden");
 }
@@ -125,10 +136,10 @@ function applyTheme() {
   if (t.pass) root.setProperty("--pass", t.pass);
   if (t.accent) root.setProperty("--accent", t.accent);
 
-  document.title = state.config.appTitle || "Weekend Picker";
-  $("app-title").textContent = state.config.appTitle || "Weekend Picker";
+  document.title = state.config.appTitle || "Вихідні в Бухаресті";
+  $("app-title").textContent = state.config.appTitle || "Вихідні в Бухаресті";
   $("app-subtitle").textContent = state.config.appSubtitle || "";
-  $("summary-title").textContent = state.config.ui?.summaryTitle || "Your Picks";
+  $("summary-title").textContent = state.config.ui?.summaryTitle || "Ваш вибір на вихідні";
 }
 
 function filteredPlaces() {
@@ -151,7 +162,7 @@ function renderCategoryFilter() {
     counts.set(p.category, (counts.get(p.category) || 0) + 1);
   }
   const chips = [
-    `<button class="filter-chip ${state.activeCategory === "all" ? "active" : ""}" data-cat="all" type="button">All (${state.places.length})</button>`
+    `<button class="filter-chip ${state.activeCategory === "all" ? "active" : ""}" data-cat="all" type="button">Усі (${state.places.length})</button>`
   ];
   for (const cat of state.config.categories || []) {
     const n = counts.get(cat.id) || 0;
@@ -169,7 +180,7 @@ function updateProgress() {
   const decidedInFilter = list.filter((p) => state.decisions[p.id]).length;
   const pct = list.length ? Math.round((decidedInFilter / list.length) * 100) : 0;
   $("progress-bar").style.width = `${pct}%`;
-  $("progress-count").textContent = `${decidedInFilter} / ${list.length} reviewed`;
+  $("progress-count").textContent = `${decidedInFilter} / ${list.length} переглянуто`;
 
   const totalLiked = state.places.filter((p) => state.decisions[p.id] === "like").length;
   $("liked-badge").textContent = totalLiked;
@@ -215,26 +226,26 @@ function buildCardElement(place, roleClass) {
   el.style.setProperty("--cat-grad", cat.gradient);
 
   const tagsHtml = (place.tags || []).slice(0, 4).map((t) => {
-    const hi = /rare in ua|closed sat|2025|2026|best match|russian|ukrainian/i.test(t);
+    const hi = /rare in ua|closed sat|2025|2026|best match|russian|ukrainian|рідкість в уа|зачинено|найкращий вибір|російською|українською/i.test(t);
     return `<span class="tag${hi ? " highlight" : ""}">${escapeHtml(t)}</span>`;
   }).join("");
 
   const creditHtml = state.config.features?.showPhotoCredit && place.imageCredit
     ? (place.imageSourceUrl
-      ? `<a class="photo-credit" href="${escapeHtml(place.imageSourceUrl)}" target="_blank" rel="noopener noreferrer">Photo: ${escapeHtml(place.imageCredit)}</a>`
-      : `<span class="photo-credit">Photo: ${escapeHtml(place.imageCredit)}</span>`)
+      ? `<a class="photo-credit" href="${escapeHtml(place.imageSourceUrl)}" target="_blank" rel="noopener noreferrer">Фото: ${escapeHtml(place.imageCredit)}</a>`
+      : `<span class="photo-credit">Фото: ${escapeHtml(place.imageCredit)}</span>`)
     : "";
 
   const mapsLink = place.mapsUrl
     ? `<a class="card-link" href="${escapeHtml(place.mapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>`
     : `<span></span>`;
   const siteLink = place.websiteUrl
-    ? `<a class="card-link" href="${escapeHtml(place.websiteUrl)}" target="_blank" rel="noopener noreferrer">Source / Site ↗</a>`
-    : `<button class="card-link text-btn" type="button" data-open-info="${escapeHtml(place.id)}">Details</button>`;
+    ? `<a class="card-link" href="${escapeHtml(place.websiteUrl)}" target="_blank" rel="noopener noreferrer">Сайт / Джерело ↗</a>`
+    : `<button class="card-link text-btn" type="button" data-open-info="${escapeHtml(place.id)}">Деталі</button>`;
 
   el.innerHTML = `
-    <div class="stamp like">${escapeHtml(state.config.ui?.likeLabel || "LIKE")}</div>
-    <div class="stamp pass">${escapeHtml(state.config.ui?.passLabel || "PASS")}</div>
+    <div class="stamp like">${escapeHtml(state.config.ui?.likeLabel || "ХОЧУ")}</div>
+    <div class="stamp pass">${escapeHtml(state.config.ui?.passLabel || "МІМО")}</div>
     <div class="card-media">
       <div class="card-fallback-icon">${ICONS[cat.icon] || ICONS.globe}</div>
       <img class="card-photo" alt="${escapeHtml(place.name)}" referrerpolicy="no-referrer" decoding="async" />
@@ -284,11 +295,11 @@ function renderDeck() {
     stage.innerHTML = `
       <div class="state-card" style="height:100%;max-width:none;">
         <div style="font-size:2.4rem;">🎉</div>
-        <h2>${escapeHtml(state.config.ui?.emptyTitle || "All caught up!")}</h2>
-        <p class="subtitle">${escapeHtml(state.config.ui?.emptySubtitle || "Check your picks and share your link.")}</p>
+        <h2>${escapeHtml(state.config.ui?.emptyTitle || "Усе переглянуто!")}</h2>
+        <p class="subtitle">${escapeHtml(state.config.ui?.emptySubtitle || "Перевірте свій вибір і надішліть лінк, щоб знайти збіги.")}</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
-          <button class="pill-btn primary" type="button" id="btn-empty-summary">View Summary</button>
-          ${state.activeCategory !== "all" ? `<button class="pill-btn secondary" type="button" id="btn-empty-all">Show all categories</button>` : ""}
+          <button class="pill-btn primary" type="button" id="btn-empty-summary">Переглянути підсумок</button>
+          ${state.activeCategory !== "all" ? `<button class="pill-btn secondary" type="button" id="btn-empty-all">Показати всі категорії</button>` : ""}
         </div>
       </div>
     `;
@@ -358,7 +369,7 @@ function undoLast() {
   if (last.prev) state.decisions[last.id] = last.prev;
   else delete state.decisions[last.id];
   saveState();
-  showToast("Undid last swipe");
+  showToast("Останній свайп скасовано");
   renderDeck();
 }
 
@@ -427,7 +438,7 @@ function openDetailsModal(place) {
   content.innerHTML = `
     <div class="modal-hero" style="--cat-grad:${cat.gradient}">
       <img alt="${escapeHtml(place.name)}" referrerpolicy="no-referrer" />
-      <button class="modal-close" type="button" aria-label="Close">×</button>
+      <button class="modal-close" type="button" aria-label="Закрити">×</button>
     </div>
     <div class="modal-body">
       <div class="tags-row">
@@ -440,10 +451,10 @@ function openDetailsModal(place) {
       <p style="margin:4px 0 0;line-height:1.5;font-size:0.94rem;">${escapeHtml(place.summary || "")}</p>
       ${place.caveat ? `<div class="caveat-box" style="-webkit-line-clamp:unset;">${escapeHtml(place.caveat)}</div>` : ""}
       <div class="tags-row">${tagsHtml}</div>
-      ${place.imageCredit ? `<p class="small-note">Image credit: ${escapeHtml(place.imageCredit)}</p>` : ""}
+      ${place.imageCredit ? `<p class="small-note">Фото: ${escapeHtml(place.imageCredit)}</p>` : ""}
       <div class="modal-links">
-        ${place.mapsUrl ? `<a class="pill-btn primary" style="text-decoration:none;" href="${escapeHtml(place.mapsUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>` : ""}
-        ${place.websiteUrl ? `<a class="pill-btn secondary" style="text-decoration:none;" href="${escapeHtml(place.websiteUrl)}" target="_blank" rel="noopener noreferrer">Website / Source ↗</a>` : ""}
+        ${place.mapsUrl ? `<a class="pill-btn primary" style="text-decoration:none;" href="${escapeHtml(place.mapsUrl)}" target="_blank" rel="noopener noreferrer">Відкрити в Google Maps ↗</a>` : ""}
+        ${place.websiteUrl ? `<a class="pill-btn secondary" style="text-decoration:none;" href="${escapeHtml(place.websiteUrl)}" target="_blank" rel="noopener noreferrer">Сайт / Джерело ↗</a>` : ""}
       </div>
     </div>
   `;
@@ -495,8 +506,8 @@ function renderSummary() {
   $("tab-count-unseen").textContent = unseen.length;
   $("tab-count-mutual").textContent = mutual.length;
 
-  let statsText = `${liked.length} liked · ${passed.length} passed · ${unseen.length} unseen`;
-  if (state.compare) statsText += ` · ${mutual.length} mutual with ${state.compare.name}`;
+  let statsText = `${liked.length} хочу · ${passed.length} мімо · ${unseen.length} непереглянуто`;
+  if (state.compare) statsText += ` · ${mutual.length} спільних (${state.compare.name})`;
   $("summary-stats").textContent = statsText;
 
   document.querySelectorAll("#summary-tabs .tab").forEach((btn) => {
@@ -506,7 +517,7 @@ function renderSummary() {
   const items = getTabItems(state.activeTab);
   const grid = $("summary-list");
   if (items.length === 0) {
-    grid.innerHTML = `<div class="state-card" style="grid-column:1/-1;max-width:none;min-height:180px;"><h3>Nothing here yet</h3><p class="small-note">Swipe some more places or switch tabs above.</p></div>`;
+    grid.innerHTML = `<div class="state-card" style="grid-column:1/-1;max-width:none;min-height:180px;"><h3>Тут поки порожньо</h3><p class="small-note">Свайпніть більше місць або оберіть іншу вкладку вище.</p></div>`;
     return;
   }
 
@@ -520,7 +531,7 @@ function renderSummary() {
     card.innerHTML = `
       <div class="summary-thumb" style="--cat-grad:${cat.gradient}">
         <img alt="${escapeHtml(place.name)}" referrerpolicy="no-referrer" loading="lazy" />
-        ${isMutual ? `<span class="mutual-pill">Mutual match</span>` : ""}
+        ${isMutual ? `<span class="mutual-pill">Спільний збіг</span>` : ""}
       </div>
       <div class="summary-card-body">
         <div class="summary-meta">${escapeHtml(cat.label)}${place.price ? ` · ${escapeHtml(place.price)}` : ""}</div>
@@ -528,10 +539,10 @@ function renderSummary() {
         ${place.address ? `<div class="summary-meta">${escapeHtml(place.address)}</div>` : ""}
         <div class="summary-actions">
           <div style="display:flex;gap:6px;">
-            <button class="toggle-btn${verdict === "like" ? " liked" : ""}" data-set="like" data-id="${escapeHtml(place.id)}" type="button">Like</button>
-            <button class="toggle-btn${verdict === "pass" ? " passed" : ""}" data-set="pass" data-id="${escapeHtml(place.id)}" type="button">Pass</button>
+            <button class="toggle-btn${verdict === "like" ? " liked" : ""}" data-set="like" data-id="${escapeHtml(place.id)}" type="button">Хочу</button>
+            <button class="toggle-btn${verdict === "pass" ? " passed" : ""}" data-set="pass" data-id="${escapeHtml(place.id)}" type="button">Мімо</button>
           </div>
-          ${place.mapsUrl ? `<a class="card-link" href="${escapeHtml(place.mapsUrl)}" target="_blank" rel="noopener noreferrer">Map ↗</a>` : ""}
+          ${place.mapsUrl ? `<a class="card-link" href="${escapeHtml(place.mapsUrl)}" target="_blank" rel="noopener noreferrer">Мапа ↗</a>` : ""}
         </div>
       </div>
     `;
@@ -563,8 +574,8 @@ function buildShareUrl() {
 function buildMarkdownSummary() {
   const liked = getTabItems("liked");
   const name = $("share-name").value.trim();
-  const title = name ? `${state.config.appTitle} — ${name}'s Picks` : state.config.appTitle;
-  const lines = [`# ${title}`, "", `Total liked: **${liked.length}**`, ""];
+  const title = name ? `${state.config.appTitle} — вибір (${name})` : state.config.appTitle;
+  const lines = [`# ${title}`, "", `Усього обрано: **${liked.length}**`, ""];
 
   const byCat = new Map();
   liked.forEach((p) => {
@@ -608,7 +619,7 @@ async function copyText(text, okMsg) {
     await navigator.clipboard.writeText(text);
     showToast(okMsg);
   } catch {
-    prompt("Copy this:", text);
+    prompt("Скопіюйте це:", text);
   }
 }
 
@@ -646,19 +657,19 @@ function bindEvents() {
 
   $("btn-share-link").addEventListener("click", () => {
     if (getTabItems("liked").length === 0) {
-      showToast("Like at least one place first!");
+      showToast("Спочатку вподобайте хоча б одне місце!");
       return;
     }
-    copyText(buildShareUrl(), "Share link copied!");
+    copyText(buildShareUrl(), "Лінк скопійовано!");
   });
 
   $("btn-copy-text").addEventListener("click", () => {
-    copyText(buildMarkdownSummary(), "Checklist copied to clipboard!");
+    copyText(buildMarkdownSummary(), "Список скопійовано в буфер!");
   });
 
   $("btn-export-md").addEventListener("click", () => {
     downloadFile("bucharest-picks.md", buildMarkdownSummary(), "text/markdown;charset=utf-8");
-    showToast("Downloaded bucharest-picks.md");
+    showToast("Завантажено bucharest-picks.md");
   });
 
   $("btn-export-json").addEventListener("click", () => {
@@ -669,17 +680,17 @@ function bindEvents() {
       passed: getTabItems("passed").map((p) => p.id)
     };
     downloadFile("bucharest-picks.json", JSON.stringify(payload, null, 2), "application/json");
-    showToast("Exported bucharest-picks.json");
+    showToast("Експортовано bucharest-picks.json");
   });
 
   $("btn-reset").addEventListener("click", () => {
-    if (!confirm("Reset all liked and passed choices?")) return;
+    if (!confirm("Скинути всі позначки «Хочу» та «Мімо»?")) return;
     state.decisions = {};
     state.history = [];
     saveState();
     updateProgress();
     renderSummary();
-    showToast("Progress reset");
+    showToast("Прогрес скинуто");
   });
 
   $("btn-clear-compare").addEventListener("click", () => {
@@ -718,7 +729,7 @@ async function init() {
       fetch("data/places.json")
     ]);
     if (!cfgRes.ok || !placesRes.ok) {
-      throw new Error(`HTTP error loading config/data (${cfgRes.status}/${placesRes.status})`);
+      throw new Error(`HTTP-помилка завантаження даних (${cfgRes.status}/${placesRes.status})`);
     }
     state.config = await cfgRes.json();
     state.places = await placesRes.json();
@@ -737,7 +748,7 @@ async function init() {
     $("loading-state").classList.add("hidden");
     $("error-state").classList.remove("hidden");
     if (err.message) {
-      $("error-message").textContent = `${err.message}. Note: browsers block local fetch() when opened via file:// — use a local server or GitHub Pages.`;
+      $("error-message").textContent = `${err.message}. Примітка: браузери блокують локальний fetch() через file:// — запустіть локальний сервер або відкрийте на GitHub Pages.`;
     }
   }
 }
